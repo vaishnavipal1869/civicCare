@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ department.name }} - CivicCare{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="mb-1">{{ department.name }}</h1>
+        {% if department.category %}
+            <p class="text-muted">
+                <span class="badge bg-info">{{ department.category.name }}</span>
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Department Information</h5>
+            </div>
+            <div class="card-body">
+                {% if department.description %}
+                    <h6>About</h6>
+                    <p>{{ department.description }}</p>
+                    <hr>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Contact Information</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <strong><i class="fas fa-envelope"></i> Email:</strong><br>
+                                <a href="mailto:{{ department.email }}">{{ department.email }}</a>
+                            </li>
+                            {% if department.phone %}
+                                <li class="mb-2">
+                                    <strong><i class="fas fa-phone"></i> Phone:</strong><br>
+                                    {{ department.phone }}
+                                </li>
+                            {% endif %}
+                            {% if department.address %}
+                                <li>
+                                    <strong><i class="fas fa-map-marker-alt"></i> Address:</strong><br>
+                                    {{ department.address }}
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Department Manager</h6>
+                        {% if department.manager %}
+                            <p>{{ department.manager.get_full_name }}</p>
+                        {% else %}
+                            <p class="text-muted">No manager assigned</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Members -->
+        {% if members %}
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Team Members</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in members %}
+                                    <tr>
+                                        <td>{{ member.user.get_full_name }}</td>
+                                        <td><span class="badge bg-secondary">{{ member.get_role_display }}</span></td>
+                                        <td>{{ member.joined_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <!-- Stats Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <p class="text-muted mb-1">Open Issues</p>
+                    <h3>{{ assigned_issues.count }}</h3>
+                </div>
+                <div>
+                    <p class="text-muted mb-1">Team Members</p>
+                    <h3>{{ members.count }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Issues -->
+        {% if assigned_issues %}
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Recent Issues</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for issue in assigned_issues %}
+                            <a href="{% url 'reports:issue_detail' issue.pk %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ issue.title }}</h6>
+                                        <small class="text-muted">{{ issue.created_at|date:"M d, Y" }}</small>
+                                    </div>
+                                    {% if issue.status == 'open' %}
+                                        <span class="badge bg-warning">Open</span>
+                                    {% elif issue.status == 'in_progress' %}
+                                        <span class="badge bg-info">Progress</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Done</span>
+                                    {% endif %}
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
